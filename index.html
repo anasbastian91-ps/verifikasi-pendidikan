@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>VERDIK GENERATOR</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eef2f7;
+}
+
+.container {
+    width: 900px;
+    margin: auto;
+    margin-top: 30px;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+h1 {
+    text-align: center;
+    color: #2563eb;
+}
+
+.subtitle {
+    text-align: center;
+    color: gray;
+    margin-bottom: 20px;
+}
+
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.upload-box {
+    border: 2px dashed #3b82f6;
+    padding: 40px;
+    text-align: center;
+    border-radius: 10px;
+    margin-top: 15px;
+    cursor: pointer;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-blue { background: #2563eb; }
+.btn-green { background: #10b981; }
+
+.form-output {
+    margin-top: 30px;
+}
+
+.kartu {
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-bottom: 20px;
+    page-break-after: always;
+}
+
+@media print {
+    .container input, .upload-box, .buttons {
+        display: none;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+    <h1>📄 VERDIK GENERATOR</h1>
+    <div class="subtitle">Cetak Form Verifikasi Pendidikan PKH</div>
+
+    <div class="row">
+        <input type="text" id="kab" placeholder="Kabupaten/Kota">
+        <input type="text" id="namaPendamping" placeholder="Nama Pendamping">
+        <input type="text" id="nip" placeholder="NIP">
+    </div>
+
+    <div class="upload-box" onclick="fileInput.click()">
+        📁 Klik atau Drag File CSV
+        <input type="file" id="fileInput" accept=".csv" hidden>
+    </div>
+
+    <div class="buttons">
+        <button class="btn-blue" onclick="generate()">⚙️ Generate Form</button>
+        <button class="btn-green" onclick="window.print()">🧾 Simpan PDF</button>
+    </div>
+
+    <div id="output" class="form-output"></div>
+</div>
+
+<script>
+let data = [];
+
+fileInput.addEventListener("change", function(e){
+    let file = e.target.files[0];
+    let reader = new FileReader();
+
+    reader.onload = function(evt){
+        let rows = evt.target.result.split("\n").map(r => r.split(","));
+        data = rows;
+    };
+
+    reader.readAsText(file);
+});
+
+function generate(){
+    if(data.length === 0){
+        alert("Upload CSV dulu!");
+        return;
+    }
+
+    let output = document.getElementById("output");
+    output.innerHTML = "";
+
+    let kab = document.getElementById("kab").value;
+    let nama = document.getElementById("namaPendamping").value;
+    let nip = document.getElementById("nip").value;
+
+    for(let i=1; i<data.length; i++){
+        let d = data[i];
+
+        let kartu = `
+        <div class="kartu">
+            <h3 style="text-align:center;">FORM VERIFIKASI PENDIDIKAN</h3>
+            <p><b>Kabupaten:</b> ${kab}</p>
+            <p><b>Nama:</b> ${d[0]}</p>
+            <p><b>NIK:</b> ${d[1]}</p>
+            <p><b>Sekolah:</b> ${d[2]}</p>
+            <p><b>Keterangan:</b> ${d[3]}</p>
+
+            <br><br>
+            <div style="text-align:right;">
+                <p>${kab}</p>
+                <p>${nama}</p>
+                <p>NIP: ${nip}</p>
+            </div>
+        </div>
+        `;
+
+        output.innerHTML += kartu;
+    }
+}
+</script>
+
+</body>
+</html>
